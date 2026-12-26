@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/vnuk-portal-prototype/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="VIA: xem điểm, lịch học, học phí và hỏi đáp quy chế cho sinh viên VNUK.">
+
+  <!--
+    Uncomment the tag below to lay the app out underneath the parts of the
+    screen that the device obstructs, such as a display cutout, the rounded
+    corners of the screen, or a home indicator.
+
+    Without it, the browser keeps the app clear of them, and `SafeArea` and
+    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
+    screen, and it is up to the app to keep its own content out of the way,
+    which is what `SafeArea` is for.
+  -->
+  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+
+  <!-- Cho màn chờ trên điện thoại khỏi bị thu nhỏ; Flutter thay bằng thẻ của nó khi chạy. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="VIA">
+  <meta name="theme-color" content="#192F59">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>VIA - Trợ lý học vụ VNUK</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    /* Màu màn chờ theo từng theme, theme.js chọn bộ nào. Phải khớp VPalette trong palette.dart
+       (test/web_splash_test.dart kiểm tra). */
+    :root { --paper: #F4F6F9; --red: #891635; --blue: #192F59; }
+    :root.dark { --paper: #0A1322; --red: #C8263E; --blue: #3B66B0; }
+    :root[data-theme="classic"] { --paper: #F6F7F9; --red: #891635; --blue: #1E3264; }
+    :root.dark[data-theme="classic"] { --paper: #0F1420; --red: #C93B5D; --blue: #4A70BC; }
+    :root[data-theme="noel"] { --paper: #EFF4F7; --red: #9E1F36; --blue: #192F59; }
+    :root.dark[data-theme="noel"] { --paper: #091B17; --red: #D94B64; --blue: #6FA0EC; }
+    :root[data-theme="tet"] { --paper: #F3E5C6; --red: #891635; --blue: #192F59; }
+    :root.dark[data-theme="tet"] { --paper: #43141A; --red: #C8263E; --blue: #3B66B0; }
+    :root[data-theme="reunification"] { --paper: #F2F9FD; --red: #D2341C; --blue: #192F59; }
+    :root.dark[data-theme="reunification"] { --paper: #0B2331; --red: #D44429; --blue: #6FA0EC; }
+    :root[data-theme="national"] { --paper: #FFF6EC; --red: #C4161C; --blue: #192F59; }
+    :root.dark[data-theme="national"] { --paper: #2E1014; --red: #C4242C; --blue: #8EB9F2; }
+    :root[data-theme="women"] { --paper: #EBD5EE; --red: #D0346E; --blue: #192F59; }
+    :root.dark[data-theme="women"] { --paper: #1C0F28; --red: #CE3F74; --blue: #8DB4F2; }
+    :root[data-theme="moon"] { --paper: #FFFAEE; --red: #CF3A22; --blue: #192F59; }
+    :root.dark[data-theme="moon"] { --paper: #17143B; --red: #D3442B; --blue: #6FA0EC; }
+    :root[data-theme="hung"] { --paper: #FBF6E9; --red: #B53A26; --blue: #192F59; }
+    :root.dark[data-theme="hung"] { --paper: #1B1810; --red: #C9452E; --blue: #6FA0EC; }
+    :root[data-theme="teachers"] { --paper: #DED7F0; --red: #C6283C; --blue: #192F59; }
+    :root.dark[data-theme="teachers"] { --paper: #0D1614; --red: #D03D58; --blue: #6FA0EC; }
+    /* Hình nền của dịp lễ có màu nền riêng, phối được với mọi theme. */
+    :root[data-background="noel"] { --paper: #CDE3D4; }
+    :root.dark[data-background="noel"] { --paper: #0B2522; }
+    :root[data-background="tet"] { --paper: #F3E5C6; }
+    :root.dark[data-background="tet"] { --paper: #43141A; }
+    [data-background="noel"] #splash { background-image: url(assets/assets/themes/noel/pine_paper_light.webp); background-blend-mode: multiply; }
+    .dark[data-background="noel"] #splash { background-image: url(assets/assets/themes/noel/pine_paper.webp); background-blend-mode: normal; }
+    :root:not(.dark)[data-background="tet"] #splash { background-image: url(assets/assets/themes/tet/old_paper.webp); }
+    :root[data-background="reunification"] { --paper: #F2F9FD; }
+    :root.dark[data-background="reunification"] { --paper: #0B2331; }
+    :root:not(.dark)[data-background="reunification"] #splash { background-image: url(assets/assets/themes/reunification/sky.webp), repeating-conic-gradient(from -3deg at 50% 110%, rgba(46,155,208,.07) 0 8.18deg, transparent 0 16.36deg), linear-gradient(#E6F4FB, #F2F9FD 55%, #FFF6E4); background-size: cover; background-position: top; }
+    .dark[data-background="reunification"] #splash { background-image: repeating-conic-gradient(from -3deg at 50% 110%, rgba(255,197,82,.05) 0 8.18deg, transparent 0 16.36deg), linear-gradient(#0B2331, #0F2F40 55%, #2B3A3E); }
+    :root[data-background="national"] { --paper: #FFF6EC; }
+    :root.dark[data-background="national"] { --paper: #2E1014; }
+    :root:not(.dark)[data-background="national"] #splash { background: url(assets/assets/themes/national/ground.webp) right bottom / cover; }
+    .dark[data-background="national"] #splash { background: url(assets/assets/themes/national/ground_dark.webp) right bottom / cover; }
+    :root[data-background="women"] { --paper: #EBD5EE; }
+    :root.dark[data-background="women"] { --paper: #1C0F28; }
+    :root:not(.dark)[data-edition="world"] #splash { --flowers: url(assets/assets/themes/women/world/embroidery.webp); background: url(assets/assets/themes/women/silk.webp) right bottom / cover, url(assets/assets/themes/women/world/cloth.webp) 0 0 / 440px, linear-gradient(135deg, #F7E2EF, #F1D6E8 55%, #F7D6DD); }
+    .dark[data-edition="world"] #splash { --flowers: url(assets/assets/themes/women/world/embroidery_dark.webp); background: url(assets/assets/themes/women/silk_dark.webp) right bottom / cover, url(assets/assets/themes/women/world/cloth_dark.webp) 0 0 / 440px, linear-gradient(135deg, #170A1B, #200F27 55%, #2D1128); }
+    :root:not(.dark)[data-edition="vietnam"] #splash { --flowers: url(assets/assets/themes/women/vietnam/embroidery.webp); background: url(assets/assets/themes/women/silk.webp) right bottom / cover, url(assets/assets/themes/women/vietnam/cloth.webp) 0 0 / 440px, linear-gradient(135deg, #F1DFF4, #EBD5EE 55%, #F3D3E4); }
+    .dark[data-edition="vietnam"] #splash { --flowers: url(assets/assets/themes/women/vietnam/embroidery_dark.webp); background: url(assets/assets/themes/women/silk_dark.webp) right bottom / cover, url(assets/assets/themes/women/vietnam/cloth_dark.webp) 0 0 / 440px, linear-gradient(135deg, #140A1E, #1A0F28 55%, #28112C); }
+    :root[data-background="moon"] { --paper: #FFFAEE; }
+    :root.dark[data-background="moon"] { --paper: #17143B; }
+    :root:not(.dark)[data-background="moon"] #splash { background-image: linear-gradient(#FFFCF4, #FFF8E8 55%, #FFEBCB); }
+    .dark[data-background="moon"] #splash { background-image: linear-gradient(rgba(27, 23, 69, .74), rgba(27, 23, 69, .74)), url(assets/assets/themes/moon/moon.webp), linear-gradient(#110E30, #1B1745 55%, #33204F); background-size: auto, 340px, cover; background-position: center, right -20px bottom 60px, center; background-repeat: no-repeat; }
+    :root[data-background="hung"] { --paper: #FBF6E9; }
+    :root.dark[data-background="hung"] { --paper: #1B1810; }
+    :root:not(.dark)[data-background="hung"] #splash { background-image: linear-gradient(#FFFCF3, #FBF6E9 55%, #F3EBCF); }
+    .dark[data-background="hung"] #splash { background-image: linear-gradient(#14110A, #1E1A11 55%, #2B2917); }
+    :root[data-background="teachers"] { --paper: #DED7F0; }
+    :root.dark[data-background="teachers"] { --paper: #0D1614; }
+    :root:not(.dark)[data-background="teachers"] #splash { background-image: linear-gradient(90deg, rgba(90,69,180,.12) 1px, transparent 1px), linear-gradient(rgba(90,69,180,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(90,69,180,.12) 1px, transparent 1px), linear-gradient(rgba(90,69,180,.12) 1px, transparent 1px); background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px; }
+    .dark[data-background="teachers"] #splash { background-image: url(assets/assets/themes/teachers/blackboard.webp); }
+    html, body { margin: 0; height: 100%; background: var(--paper); }
+    /* z-index: Flutter chèn khung vẽ của nó phía sau màn chờ, không đè lên. */
+    #splash { position: fixed; inset: 0; z-index: 1; overflow: hidden; background-color: var(--paper); transition: opacity 220ms cubic-bezier(.25,1,.5,1); }
+    #splash .r { fill: var(--red); transform-origin: 26.5px 45px; animation: burstR 0.75s infinite; }
+    #splash .b { fill: var(--blue); transform-origin: 26.5px 45px; animation: burstB 0.75s infinite; }
+    #splash { --mark: 72px; }
+    #splash .center { position: absolute; left: 50%; top: 50%; }
+    #splash .mark { position: absolute; width: calc(var(--mark) * 53 / 90); height: var(--mark); left: calc(var(--mark) * -53 / 180); top: calc(var(--mark) / -2); overflow: visible; animation: spin 1.5s infinite; }
+    /* Hai nhịp 180°: quay (inOut) rồi nghỉ — giống ViaMark trong app. */
+    @keyframes spin {
+      0% { transform: rotate(0); animation-timing-function: cubic-bezier(.65,0,.35,1); }
+      36% { transform: rotate(180deg); }
+      50% { transform: rotate(180deg); animation-timing-function: cubic-bezier(.65,0,.35,1); }
+      86%, 100% { transform: rotate(360deg); }
+    }
+    @keyframes burstR { 0%, 72%, 100% { transform: none } 36% { transform: translate(-4px, -7px) scale(.92) } }
+    @keyframes burstB { 0%, 72%, 100% { transform: none } 36% { transform: translate(4px, 7px) scale(.92) } }
+
+    /* Màn chờ của theme lễ. splash_art.js dựng hình trang trí (.art) và cho hiện khi ảnh đã tải đủ;
+       dấu VIA hiện ngay. Bố cục giống FestiveSplash trong app. */
+    #splash .art { opacity: 0; transition: opacity 400ms ease-out; }
+    #splash.ready .art { opacity: 1; }
+    #splash .art, #splash .art * { position: absolute; }
+    #splash img { display: block; height: auto; }
+    #splash .caption { left: 0; right: 0; margin: 0; text-align: center; font: 700 22px/1.3 "Playfair Display", serif; }
+    #splash .fall { opacity: 0; animation: fall linear infinite; }
+    @font-face { font-family: "Playfair Display"; font-weight: 700; src: url(assets/assets/google_fonts/PlayfairDisplay-Bold.ttf); }
+
+    [data-theme="tet"] #splash { --drum: min(560px, 92vw, 70vh); --mark: calc(var(--drum) * .17); }
+    [data-theme="tet"] #splash .center { top: 45%; }
+    [data-theme="tet"] #splash .caption { top: calc(45% + var(--drum) / 2 + 22px); color: #2E1510; }
+    .dark[data-theme="tet"] #splash { background-image: radial-gradient(60% 55% at 50% 42%, rgba(186,40,48,.46), rgba(186,40,48,0)); }
+    .dark[data-theme="tet"] #splash .caption { color: #FFF1DF; }
+    #splash .drum { width: var(--drum); left: calc(var(--drum) / -2); top: calc(var(--drum) / -2); }
+    #splash .drum img { width: 100%; opacity: .8; animation: turn 60s linear infinite; }
+    .dark #splash .drum img { opacity: .3; }
+    .dark[data-theme="tet"] #splash :is(.peach, .apricot, .swallows, .fall) { filter: brightness(.86); }
+    #splash .peach { width: min(250px, 40vw); right: -8px; top: -8px; transform: scaleY(-1); }
+    #splash .apricot { width: min(250px, 40vw); left: -10px; bottom: 36px; transform: scaleX(-1); }
+    #splash .swallows { width: min(150px, 23vw); left: max(24px, 12vw - 24px); top: 12%; }
+
+    [data-scene="holiday"] #splash { --ring: min(420px, 82vw, 56vh); --mark: calc(var(--ring) * .24); }
+    [data-scene="holiday"] #splash .center { top: 46%; }
+    #splash .wreath img { width: var(--ring); left: calc(var(--ring) / -2); top: calc(var(--ring) / -2); }
+    #splash .spray { top: 0; right: 4vw; width: min(300px, 44vw); }
+    #splash .standing { left: max(12px, 3vw); bottom: max(12px, 3vh); width: min(280px, 44vw); }
+    .dark[data-scene="holiday"] #splash img { filter: brightness(.86); }
+
+    /* Hoa thêu hiện dần ở nửa dưới, như nền trong app. */
+    [data-edition] #splash::before { content: ""; position: absolute; inset: 0; background: var(--flowers) right -40px bottom -30px / 1330px no-repeat; -webkit-mask-image: linear-gradient(transparent 560px, #000 670px); mask-image: linear-gradient(transparent 560px, #000 670px); }
+    /* Vòng hoa và ba dòng chữ xếp giữa màn. */
+    [data-scene="wreath"] #splash { --ring: min(340px, 82vw, 56vh); --mark: calc(var(--ring) * .24); --center: calc(50% - 72px); }
+    [data-scene="wreath"] #splash .center { top: var(--center); }
+    #splash .words { left: 16px; right: 16px; top: calc(var(--center) + var(--ring) / 2 + 20px); text-align: center; }
+    #splash .words p { position: static; margin: 0; white-space: nowrap; }
+    #splash .words .title { font: 600 28px/1.25 "Be Vietnam Pro", sans-serif; color: #5F2374; }
+    #splash .words .greeting { font: 700 min(27px, 5.9vw)/1.4 Charm, cursive; color: #8A1F63; }
+    #splash .words .wait { font: 400 14px/1.5 "Be Vietnam Pro", sans-serif; color: #63506B; }
+    [data-edition="world"] #splash .words .title { color: #7A1640; }
+    [data-edition="world"] #splash .words .greeting { color: #A3174F; }
+    .dark[data-edition] #splash .words .title { color: #FFE3EE; }
+    .dark[data-edition] #splash .words .greeting { color: #FFB9D3; }
+    .dark[data-edition] #splash .words .wait { color: #DCD0E0; }
+    [data-theme="national"] #splash .words .title { color: #3B1217; }
+    [data-theme="national"] #splash .words .greeting { color: #AE111B; }
+    [data-theme="national"] #splash .words .wait { color: #76595D; }
+    .dark[data-theme="national"] #splash .words .title { color: #F7EFE9; }
+    .dark[data-theme="national"] #splash .words .greeting { color: #F2C558; }
+    .dark[data-theme="national"] #splash .words .wait { color: #E3D2CC; }
+    .dark[data-scene="wreath"] #splash img { filter: brightness(.86); }
+    @font-face { font-family: Charm; font-weight: 700; src: url(assets/assets/google_fonts/Charm-Bold.ttf); }
+    @font-face { font-family: "Be Vietnam Pro"; font-weight: 400; src: url(assets/assets/google_fonts/BeVietnamPro-Regular.ttf); }
+    @font-face { font-family: "Be Vietnam Pro"; font-weight: 600; src: url(assets/assets/google_fonts/BeVietnamPro-SemiBold.ttf); }
+
+    [data-theme="noel"] #splash { background-blend-mode: normal; --ring: min(128px, 24vw, 16vh); --mark: calc(var(--ring) * .6); }
+    [data-theme="noel"] #splash .center { top: 46%; transform-origin: 0 -46vh; animation: sway 5s ease-in-out infinite; }
+    [data-theme="noel"] #splash .caption { top: calc(46% + var(--ring) * 2.15); color: #102026; }
+    .dark[data-theme="noel"] #splash .caption { color: #F5F8F4; }
+    #splash .ribbon { left: -5px; width: 10px; bottom: var(--ring); height: 46vh; background: linear-gradient(90deg, #B4263F, #80182B); }
+    #splash .leaves { left: 0; top: 0; }
+    .dark #splash .leaves { filter: brightness(1.25); }
+    #splash .leaves img { width: calc(var(--ring) * .8); }
+    #splash .bow { width: calc(var(--ring) * .92); left: calc(var(--ring) * -.46); top: calc(var(--ring) * .61); filter: saturate(.8) brightness(.86); }
+    #splash .garland { top: 0; left: 0; }
+    #splash .garland path { fill: none; stroke: #1E4D3B; stroke-width: 2; }
+    .dark #splash .garland path { stroke: #8FB5A2; }
+    #splash .garland circle { fill: #E0A52E; animation: glow 3s ease-in-out infinite; }
+    .dark #splash .garland circle { fill: #FFDD8A; }
+    #splash .bauble { top: 0; width: 0; transform-origin: 0 0; animation: sway 4s ease-in-out infinite; }
+    #splash .bauble span { left: 0; top: 10px; width: 1px; background: #E0B85A; }
+    @media (max-width: 879px) { #splash .bauble { display: none; } }
+    #splash .snowbank { left: 0; bottom: 0; width: 100%; height: min(110px, 18vw); }
+    #splash .snowbank path { fill: #FFF; opacity: .95; }
+    .dark #splash .snowbank path { fill: #DCEBE4; opacity: .2; }
+
+    @keyframes turn { to { transform: rotate(360deg) } }
+    @keyframes sway { 0%, 100% { transform: rotate(-1.4deg) } 50% { transform: rotate(1.4deg) } }
+    @keyframes glow { 50% { opacity: .45 } }
+    @keyframes fall {
+      0% { transform: translateY(-40px); opacity: 0 }
+      12%, 85% { opacity: 1 }
+      100% { transform: translate(46px, 105vh) rotate(280deg); opacity: 0 }
+    }
+    /* Cánh hoa, bông tuyết ẩn sẵn nên cũng không hiện khi tắt chuyển động. */
+    @media (prefers-reduced-motion: reduce) { #splash, #splash * { animation: none !important } }
+  </style>
+  <!-- prototype -->
+  <meta name="robots" content="noindex, nofollow">
+  <script src="prototype-data.js?v=0d0274a8"></script>
+  <script src="prototype.js?v=6e79249a"></script>
+  <!-- /prototype -->
+  <!-- Trong head để đúng theme ngay từ khung hình đầu. File riêng vì CSP chặn script nội tuyến. -->
+  <!-- Sửa file thì tăng ?v để trình duyệt không dùng bản cũ trong cache. -->
+  <script src="theme.js?v=10"></script>
+</head>
+<body>
+  <div id="splash" role="img" aria-label="Đang mở E-Portal">
+    <div class="center">
+      <svg class="mark" viewBox="0 0 53 90" aria-hidden="true">
+        <polygon class="r" points="0,0 0,54 47,27"/>
+        <polygon class="b" points="6,63 53,36 53,90"/>
+      </svg>
+    </div>
+  </div>
+  <!-- File riêng, không viết script trong trang: CSP ở nginx chặn script nội tuyến. -->
+  <script src="splash.js?v=2"></script>
+  <script src="splash_art.js?v=4"></script>
+  <script src="push.js?v=1"></script>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

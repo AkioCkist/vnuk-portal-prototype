@@ -1,0 +1,17 @@
+# Nguồn ảnh theme Tết
+
+Ảnh lấy từ tranh và tư liệu có thật, đã tách nền, thu nhỏ và chỉnh màu cho hợp bảng màu Tết.
+
+| File | Tác phẩm gốc | Giấy phép |
+|---|---|---|
+| `peach_branch.webp`, `peach_petal.webp` | Yūshi Ishizaki, *Prunus mume* (Naturalis, RMNH.ART.855). [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.ART.855_-_Prunus_mume_-_Y%C5%ABshi_Ishizaki_-_Cock_Blomhoff_Collection_-_pencil_drawing_-_water_colour.jpg) | Public domain |
+| `apricot_branch.webp`, `apricot_petal.webp` | Cùng bức trên, đổi sang màu vàng hoa mai | Public domain |
+| `swallows.webp` | *Zwaluwen in vlucht* (Rijksmuseum, RP-P-1999-572). [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Zwaluwen_in_vlucht,_RP-P-1999-572.jpg) | Public domain |
+| `bronze_drum.webp` | Mặt trống đồng Ngọc Lũ (Bảo tàng Mỹ thuật Việt Nam), lấy nét từ ảnh chụp. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cover_of_Ngoc_Lu_jar,_from_about_2500_years_ago_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC04742.JPG) | CC0 |
+| `goat.webp` | Tranh nét *Goat 2* (Pearson Scott Foresman), Wikimedia Commons | CC0 |
+| `rat.webp`, `buffalo.webp`, `tiger.webp`, `cat.webp`, `dragon.webp`, `snake.webp`, `horse.webp`, `monkey.webp`, `rooster.webp`, `dog.webp`, `pig.webp` | Ảnh do AI tạo (gpt-image-2.5-flare qua Figma), vẽ theo nét của `goat.webp` | Của dự án |
+| `banh_chung.webp` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Banh_chung_vuong_2.JPG), phủ hiệu ứng tranh vẽ | Public domain |
+| `teacup.webp`, `old_paper.webp` | Dana Bartlett, *Teacup*, khoảng 1937. National Gallery of Art, Index of American Design, số 19488; vân giấy lấy từ chính tờ tranh | CC0 |
+| `teapot.webp` | National Gallery of Art, Index of American Design, số 19412 | CC0 |
+| `book.webp` | Emma Wilson, *Hymn Book*, khoảng 1937. National Gallery of Art, Index of American Design, số 20938 | CC0 |
+| `lucky_money.webp`, `red_paper.webp` | Ghép trong dự án; hoa trên phong bao cắt từ tranh hoa mai ở trên | Của dự án |
