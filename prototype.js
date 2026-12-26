@@ -555,6 +555,18 @@
     calendarText = [...lines, 'END:VCALENDAR', ''].join('\r\n');
     return json({ data: { path: '/portal/calendar/prototype.ics', events } });
   }
+  function examCalendar() {
+    const stamp = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
+    const { exams } = portal['/exams'].data;
+    calendarText = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VIA//Prototype//VI',
+      ...exams.flatMap((e) => {
+        const start = Date.parse(e.starts_at);
+        return ['BEGIN:VEVENT', `UID:exam-${e.class_id}@prototype`, `DTSTAMP:${stamp(Date.now())}`,
+          `DTSTART:${stamp(start)}`, `DTEND:${stamp(start + e.minutes * 6e4)}`,
+          `SUMMARY:Thi ${e.module_name}`, `LOCATION:Phòng ${e.room}`, `DESCRIPTION:Số báo danh ${e.seat}`, 'END:VEVENT'];
+      }), 'END:VCALENDAR', ''].join('\r\n');
+    return json({ data: { path: '/portal/calendar/prototype.ics', events: exams.length } });
+  }
   const realOpen = window.open.bind(window);
   window.open = (url, ...rest) => {
     if (!String(url).includes('/api/portal/calendar/')) return realOpen(url, ...rest);
@@ -568,7 +580,70 @@
   // ---------------------------------------------------------------- đường dẫn
   const settings = () => ({ ...DATA.settings, ...JSON.parse(keep.get('settings') || '{}') });
 
+  // ---------------------------------------------------------------- trang đang chờ API của trường
+  const clash = (a, b) => a.lessons.some((x) => b.lessons.some((y) => x.day === y.day
+    && x.first <= y.last && y.first <= x.last
+    && x.weeks.some(([p, q]) => y.weeks.some(([r, s]) => p <= s && r <= q))));
+
+  function register({ add = [], drop = [] }) {
+    const data = portal['/registration'].data;
+    const mine = new Set(data.registered);
+    const find = (id) => {
+      for (const course of data.courses) {
+        const section = course.sections.find((s) => s.id === id);
+        if (section) return { course, section };
+      }
+      return null;
+    };
+    const leave = (id) => { if (mine.delete(id)) find(id).section.enrolled -= 1; };
+    drop.forEach(leave);
+    const failed = [];
+    for (const id of add) {
+      if (mine.has(id)) continue;
+      const got = find(id);
+      const no = (reason) => failed.push({ class_id: id, reason });
+      if (!got) { no('not_offered'); continue; }
+      const { course, section } = got;
+      const old = course.sections.find((s) => mine.has(s.id));
+      const others = [...mine].filter((x) => !old || x !== old.id).map(find);
+      const credits = others.reduce((n, o) => n + o.course.credits, 0) + course.credits;
+      if (section.enrolled >= section.capacity) no('section_full');
+      else if (others.some((o) => clash(o.section, section))) no('clash');
+      else if (credits > data.max_credits) no('over_credits');
+      else {
+        if (old) leave(old.id);
+        mine.add(id);
+        section.enrolled += 1;
+      }
+    }
+    data.registered = [...mine];
+    return json({ data: { failed } });
+  }
+
+  async function payTuition() {
+    await wait(900);
+    const notice = portal['/tuition'].data.notice;
+    const { due, fee } = notice.current;
+    if (due > 0) {
+      const paid = { ...notice.current, af: fee, due: 0, status: 'paid' };
+      notice.current = paid;
+      const same = portal['/tuition-notices'].data.find((n) => n.notification_id === notice.notification_id);
+      if (same) same.current = paid;
+      const payments = portal['/tuition/payments'].data;
+      payments.unshift({ ...payments[0], id: 99, date: '2026-12-28', amount: due });
+    }
+    return json({ data: { received: true } });
+  }
+
   function portalRoute(method, path, query, body) {
+    if (path === '/registration' && method === 'POST') return register(body);
+    if (path === '/exams/calendar') return examCalendar();
+    if (path === '/tuition/transfer/check') return payTuition();
+    if (path.startsWith('/evaluations/')) {
+      const item = portal['/evaluations'].data.classes.find((c) => c.class_id === Number(path.split('/')[2]));
+      if (item) item.submitted = true;
+      return item ? json({ data: { submitted: true } }) : fail(404, 'not_found');
+    }
     if (path === '/refresh') return empty();
     if (path === '/news') return news(query);
     if (path.startsWith('/notifications')) return notifications(method, path, query, body);
