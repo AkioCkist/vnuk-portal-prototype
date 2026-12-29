@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "build": 2,
+  "vi": ["Có bản mới là VIA báo ngay và tự cập nhật, bạn không phải tải lại trang."],
+  "en": ["VIA now tells you about new versions and updates itself. No need to reload the page."]
+}

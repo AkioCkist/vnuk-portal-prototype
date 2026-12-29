@@ -65,9 +65,9 @@
     :root[data-theme="women"] { --paper: #EBD5EE; --red: #D0346E; --blue: #192F59; }
     :root.dark[data-theme="women"] { --paper: #1C0F28; --red: #CE3F74; --blue: #8DB4F2; }
     :root[data-theme="moon"] { --paper: #FFFAEE; --red: #CF3A22; --blue: #192F59; }
-    :root.dark[data-theme="moon"] { --paper: #17143B; --red: #D3442B; --blue: #6FA0EC; }
-    :root[data-theme="hung"] { --paper: #FBF6E9; --red: #B53A26; --blue: #192F59; }
-    :root.dark[data-theme="hung"] { --paper: #1B1810; --red: #C9452E; --blue: #6FA0EC; }
+    :root.dark[data-theme="moon"] { --paper: #0C0A22; --red: #D3442B; --blue: #6FA0EC; }
+    :root[data-theme="hung"] { --paper: #FBF5E8; --red: #B5301C; --blue: #192F59; }
+    :root.dark[data-theme="hung"] { --paper: #1A0F0A; --red: #C93F28; --blue: #6FA0EC; }
     :root[data-theme="teachers"] { --paper: #DED7F0; --red: #C6283C; --blue: #192F59; }
     :root.dark[data-theme="teachers"] { --paper: #0D1614; --red: #D03D58; --blue: #6FA0EC; }
     /* Hình nền của dịp lễ có màu nền riêng, phối được với mọi theme. */
@@ -80,8 +80,12 @@
     :root:not(.dark)[data-background="tet"] #splash { background-image: url(assets/assets/themes/tet/old_paper.webp); }
     :root[data-background="reunification"] { --paper: #F2F9FD; }
     :root.dark[data-background="reunification"] { --paper: #0B2331; }
-    :root:not(.dark)[data-background="reunification"] #splash { background-image: url(assets/assets/themes/reunification/sky.webp), repeating-conic-gradient(from -3deg at 50% 110%, rgba(46,155,208,.07) 0 8.18deg, transparent 0 16.36deg), linear-gradient(#E6F4FB, #F2F9FD 55%, #FFF6E4); background-size: cover; background-position: top; }
-    .dark[data-background="reunification"] #splash { background-image: repeating-conic-gradient(from -3deg at 50% 110%, rgba(255,197,82,.05) 0 8.18deg, transparent 0 16.36deg), linear-gradient(#0B2331, #0F2F40 55%, #2B3A3E); }
+    :root:not(.dark)[data-edition="unity"] #splash { --corner: url(assets/assets/themes/reunification/unity/corner.webp); --frieze: url(assets/assets/themes/reunification/unity/frieze.webp); --ground: url(assets/assets/themes/reunification/ground.webp); }
+    .dark[data-edition="unity"] #splash { --corner: url(assets/assets/themes/reunification/unity/corner.webp); --frieze: url(assets/assets/themes/reunification/unity/frieze_dark.webp); --ground: url(assets/assets/themes/reunification/ground_dark.webp); }
+    :root:not(.dark)[data-edition="labour"] #splash { --corner: url(assets/assets/themes/reunification/labour/corner.webp); --frieze: url(assets/assets/themes/reunification/labour/frieze.webp); --ground: url(assets/assets/themes/reunification/ground.webp); }
+    .dark[data-edition="labour"] #splash { --corner: url(assets/assets/themes/reunification/labour/corner.webp); --frieze: url(assets/assets/themes/reunification/labour/frieze_dark.webp); --ground: url(assets/assets/themes/reunification/ground_dark.webp); }
+    [data-background="reunification"] #splash { background: var(--corner) right top / 372px no-repeat, var(--frieze) left bottom / 100% no-repeat, var(--ground) right bottom / cover; }
+    @media (orientation: portrait) { [data-background="reunification"] #splash { background-position: right top, center bottom, 25% bottom; background-size: 148px, auto 76px, cover; } }
     :root[data-background="national"] { --paper: #FFF6EC; }
     :root.dark[data-background="national"] { --paper: #2E1014; }
     :root:not(.dark)[data-background="national"] #splash { background: url(assets/assets/themes/national/ground.webp) right bottom / cover; }
@@ -93,13 +97,17 @@
     :root:not(.dark)[data-edition="vietnam"] #splash { --flowers: url(assets/assets/themes/women/vietnam/embroidery.webp); background: url(assets/assets/themes/women/silk.webp) right bottom / cover, url(assets/assets/themes/women/vietnam/cloth.webp) 0 0 / 440px, linear-gradient(135deg, #F1DFF4, #EBD5EE 55%, #F3D3E4); }
     .dark[data-edition="vietnam"] #splash { --flowers: url(assets/assets/themes/women/vietnam/embroidery_dark.webp); background: url(assets/assets/themes/women/silk_dark.webp) right bottom / cover, url(assets/assets/themes/women/vietnam/cloth_dark.webp) 0 0 / 440px, linear-gradient(135deg, #140A1E, #1A0F28 55%, #28112C); }
     :root[data-background="moon"] { --paper: #FFFAEE; }
-    :root.dark[data-background="moon"] { --paper: #17143B; }
-    :root:not(.dark)[data-background="moon"] #splash { background-image: linear-gradient(#FFFCF4, #FFF8E8 55%, #FFEBCB); }
-    .dark[data-background="moon"] #splash { background-image: linear-gradient(rgba(27, 23, 69, .74), rgba(27, 23, 69, .74)), url(assets/assets/themes/moon/moon.webp), linear-gradient(#110E30, #1B1745 55%, #33204F); background-size: auto, 340px, cover; background-position: center, right -20px bottom 60px, center; background-repeat: no-repeat; }
-    :root[data-background="hung"] { --paper: #FBF6E9; }
-    :root.dark[data-background="hung"] { --paper: #1B1810; }
-    :root:not(.dark)[data-background="hung"] #splash { background-image: linear-gradient(#FFFCF3, #FBF6E9 55%, #F3EBCF); }
-    .dark[data-background="hung"] #splash { background-image: linear-gradient(#14110A, #1E1A11 55%, #2B2917); }
+    :root.dark[data-background="moon"] { --paper: #0C0A22; }
+    :root:not(.dark)[data-background="moon"] #splash { --ground: url(assets/assets/themes/moon/ground.webp); }
+    .dark[data-background="moon"] #splash { --ground: url(assets/assets/themes/moon/ground_dark.webp); }
+    [data-background="moon"] #splash { background: url(assets/assets/themes/moon/corner.webp) right top / 372px no-repeat, var(--ground) right bottom / cover; }
+    @media (orientation: portrait) { [data-background="moon"] #splash { background-position: right top, 25% bottom; background-size: 148px, cover; } }
+    :root[data-background="hung"] { --paper: #FBF5E8; }
+    :root.dark[data-background="hung"] { --paper: #1A0F0A; }
+    :root:not(.dark)[data-background="hung"] #splash { --ground: url(assets/assets/themes/hung/ground.webp); }
+    .dark[data-background="hung"] #splash { --ground: url(assets/assets/themes/hung/ground_dark.webp); }
+    [data-background="hung"] #splash { background: url(assets/assets/themes/hung/corner.webp) right top / 372px no-repeat, var(--ground) right bottom / cover; }
+    @media (orientation: portrait) { [data-background="hung"] #splash { background-position: right top, 25% bottom; background-size: 148px, cover; } }
     :root[data-background="teachers"] { --paper: #DED7F0; }
     :root.dark[data-background="teachers"] { --paper: #0D1614; }
     :root:not(.dark)[data-background="teachers"] #splash { background-image: linear-gradient(90deg, rgba(90,69,180,.12) 1px, transparent 1px), linear-gradient(rgba(90,69,180,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(90,69,180,.12) 1px, transparent 1px), linear-gradient(rgba(90,69,180,.12) 1px, transparent 1px); background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px; }
@@ -130,7 +138,7 @@
     #splash img { display: block; height: auto; }
     #splash .caption { left: 0; right: 0; margin: 0; text-align: center; font: 700 22px/1.3 "Playfair Display", serif; }
     #splash .fall { opacity: 0; animation: fall linear infinite; }
-    @font-face { font-family: "Playfair Display"; font-weight: 700; src: url(assets/assets/google_fonts/PlayfairDisplay-Bold.ttf); }
+    @font-face { font-family: "Playfair Display"; font-weight: 700; src: url(assets/assets/google_fonts/PlayfairDisplay-Bold.529bffba.ttf); }
 
     [data-theme="tet"] #splash { --drum: min(560px, 92vw, 70vh); --mark: calc(var(--drum) * .17); }
     [data-theme="tet"] #splash .center { top: 45%; }
@@ -153,30 +161,55 @@
     .dark[data-scene="holiday"] #splash img { filter: brightness(.86); }
 
     /* Hoa thêu hiện dần ở nửa dưới, như nền trong app. */
-    [data-edition] #splash::before { content: ""; position: absolute; inset: 0; background: var(--flowers) right -40px bottom -30px / 1330px no-repeat; -webkit-mask-image: linear-gradient(transparent 560px, #000 670px); mask-image: linear-gradient(transparent 560px, #000 670px); }
+    [data-background="women"] #splash::before { content: ""; position: absolute; inset: 0; background: var(--flowers) right -40px bottom -30px / 1330px no-repeat; -webkit-mask-image: linear-gradient(transparent 560px, #000 670px); mask-image: linear-gradient(transparent 560px, #000 670px); }
     /* Vòng hoa và ba dòng chữ xếp giữa màn. */
     [data-scene="wreath"] #splash { --ring: min(340px, 82vw, 56vh); --mark: calc(var(--ring) * .24); --center: calc(50% - 72px); }
     [data-scene="wreath"] #splash .center { top: var(--center); }
     #splash .words { left: 16px; right: 16px; top: calc(var(--center) + var(--ring) / 2 + 20px); text-align: center; }
     #splash .words p { position: static; margin: 0; white-space: nowrap; }
     #splash .words .title { font: 600 28px/1.25 "Be Vietnam Pro", sans-serif; color: #5F2374; }
-    #splash .words .greeting { font: 700 min(27px, 5.9vw)/1.4 Charm, cursive; color: #8A1F63; }
+    /* Lời chào dài nhất (20-10) vẫn vừa một dòng trên điện thoại hẹp. */
+    #splash .words .greeting { font: 700 min(27px, 5.2vw)/1.4 Charm, cursive; color: #8A1F63; }
     #splash .words .wait { font: 400 14px/1.5 "Be Vietnam Pro", sans-serif; color: #63506B; }
     [data-edition="world"] #splash .words .title { color: #7A1640; }
     [data-edition="world"] #splash .words .greeting { color: #A3174F; }
-    .dark[data-edition] #splash .words .title { color: #FFE3EE; }
-    .dark[data-edition] #splash .words .greeting { color: #FFB9D3; }
-    .dark[data-edition] #splash .words .wait { color: #DCD0E0; }
+    .dark[data-theme="women"] #splash .words .title { color: #FFE3EE; }
+    .dark[data-theme="women"] #splash .words .greeting { color: #FFB9D3; }
+    .dark[data-theme="women"] #splash .words .wait { color: #DCD0E0; }
     [data-theme="national"] #splash .words .title { color: #3B1217; }
     [data-theme="national"] #splash .words .greeting { color: #AE111B; }
     [data-theme="national"] #splash .words .wait { color: #76595D; }
     .dark[data-theme="national"] #splash .words .title { color: #F7EFE9; }
     .dark[data-theme="national"] #splash .words .greeting { color: #F2C558; }
     .dark[data-theme="national"] #splash .words .wait { color: #E3D2CC; }
+    [data-theme="reunification"] #splash .words .title { color: #0F2E45; }
+    [data-theme="reunification"] #splash .words .greeting { color: #D2341C; }
+    [data-theme="reunification"] #splash .words .wait { color: #576D7D; }
+    .dark[data-theme="reunification"] #splash .words .title { color: #EFF7FB; }
+    .dark[data-theme="reunification"] #splash .words .greeting { color: #FFC552; }
+    .dark[data-theme="reunification"] #splash .words .wait { color: #CEDBE3; }
+    [data-theme="hung"] #splash .words .title { color: #2C1810; }
+    [data-theme="hung"] #splash .words .greeting { color: #B5301C; }
+    [data-theme="hung"] #splash .words .wait { color: #6B5345; }
+    .dark[data-theme="hung"] #splash .words .title { color: #F9F0E2; }
+    .dark[data-theme="hung"] #splash .words .greeting { color: #E9BE62; }
+    .dark[data-theme="hung"] #splash .words .wait { color: #DCCBB6; }
+    [data-theme="moon"] #splash .words .title { color: #33200F; }
+    [data-theme="moon"] #splash .words .greeting { color: #CF3A22; }
+    [data-theme="moon"] #splash .words .wait { color: #706357; }
+    .dark[data-theme="moon"] #splash .words .title { color: #FFF8EA; }
+    .dark[data-theme="moon"] #splash .words .greeting { color: #FFBE6B; }
+    .dark[data-theme="moon"] #splash .words .wait { color: #D3CDD8; }
     .dark[data-scene="wreath"] #splash img { filter: brightness(.86); }
-    @font-face { font-family: Charm; font-weight: 700; src: url(assets/assets/google_fonts/Charm-Bold.ttf); }
-    @font-face { font-family: "Be Vietnam Pro"; font-weight: 400; src: url(assets/assets/google_fonts/BeVietnamPro-Regular.ttf); }
-    @font-face { font-family: "Be Vietnam Pro"; font-weight: 600; src: url(assets/assets/google_fonts/BeVietnamPro-SemiBold.ttf); }
+    /* Đường ray và đoàn tàu 30/4: chỉ đổi transform nên vẫn chạy đều khi Flutter đang tải. */
+    #splash .rail { left: 0; right: 0; bottom: 8px; height: 3px; background: #A7D5EB; }
+    .dark #splash .rail { background: #5D7483; }
+    #splash .train { left: 0; bottom: 10px; width: min(430px, 62vw); transform: translateX(34vw); will-change: transform; animation: train 10s linear -4s infinite; }
+    .dark[data-scene="wreath"] #splash .train { filter: none; }
+    @keyframes train { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+    @font-face { font-family: Charm; font-weight: 700; src: url(assets/assets/google_fonts/Charm-Bold.b1da7bfb.ttf); }
+    @font-face { font-family: "Be Vietnam Pro"; font-weight: 400; src: url(assets/assets/google_fonts/BeVietnamPro-Regular.7137b7b2.ttf); }
+    @font-face { font-family: "Be Vietnam Pro"; font-weight: 600; src: url(assets/assets/google_fonts/BeVietnamPro-SemiBold.0d403b77.ttf); }
 
     [data-theme="noel"] #splash { background-blend-mode: normal; --ring: min(128px, 24vw, 16vh); --mark: calc(var(--ring) * .6); }
     [data-theme="noel"] #splash .center { top: 46%; transform-origin: 0 -46vh; animation: sway 5s ease-in-out infinite; }
@@ -212,12 +245,12 @@
   </style>
   <!-- prototype -->
   <meta name="robots" content="noindex, nofollow">
-  <script src="prototype-data.js?v=4790de04"></script>
-  <script src="prototype.js?v=7f09d60e"></script>
+  <script src="prototype-data.js?v=e4361ae8"></script>
+  <script src="prototype.js?v=ce830457"></script>
   <!-- /prototype -->
   <!-- Trong head để đúng theme ngay từ khung hình đầu. File riêng vì CSP chặn script nội tuyến. -->
   <!-- Sửa file thì tăng ?v để trình duyệt không dùng bản cũ trong cache. -->
-  <script src="theme.js?v=10"></script>
+  <script src="theme.js?v=15"></script>
 </head>
 <body>
   <div id="splash" role="img" aria-label="Đang mở E-Portal">
@@ -230,7 +263,7 @@
   </div>
   <!-- File riêng, không viết script trong trang: CSP ở nginx chặn script nội tuyến. -->
   <script src="splash.js?v=2"></script>
-  <script src="splash_art.js?v=4"></script>
+  <script src="splash_art.js?v=6"></script>
   <script src="push.js?v=1"></script>
   <!--
     You can customize the "flutter_bootstrap.js" script.

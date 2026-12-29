@@ -15,7 +15,7 @@
   function addImage(parent, path, className) {
     var img = add(parent, 'img', className);
     img.alt = '';
-    img.src = 'assets/assets/themes/' + path + '.webp';
+    img.src = window.themeArtPath('assets/assets/themes/' + path) + '.webp';
     images.push(img);
     return img;
   }
@@ -67,7 +67,7 @@
 
   // Vòng hoa và lời chào giữa màn, như HolidaySplash của theme đã có tranh trên nền.
   function wreathOnly(name) {
-    // Theme Phụ nữ có hai bộ tranh, mỗi bộ một thư mục.
+    // Theme của hai ngày lễ có hai bộ tranh, mỗi bộ một thư mục.
     var edition = chosen.edition;
     addImage(add(center, 'div', 'art wreath', mark), (edition ? name + '/' + edition : name) + '/wreath');
     var words = add(splash, 'div', 'art words');
@@ -75,11 +75,17 @@
       ['title', 'E-Portal'],
       ['greeting', { world: 'Chào mừng Ngày Quốc tế Phụ nữ 8-3',
         vietnam: 'Chào mừng Ngày Phụ nữ Việt Nam 20-10',
-        national: 'Chào mừng Quốc khánh 2-9' }[edition || name]],
+        hung: 'Nhớ ơn các Vua Hùng',
+        unity: 'Mừng non sông thống nhất!',
+        labour: 'Mừng ngày của người lao động!',
+        national: 'Chào mừng Quốc khánh 2-9',
+        moon: 'Chào mừng Tết Trung thu 15-8' }[edition || name]],
       ['wait', 'Đang mở trang của bạn…'],
     ].forEach(function (line) {
       add(words, 'p', line[0]).textContent = line[1];
     });
+    if (name === 'reunification') add(splash, 'div', 'art rail');
+    if (edition === 'unity') addImage(splash, name + '/unity/train', 'art train');
   }
 
   function noel() {

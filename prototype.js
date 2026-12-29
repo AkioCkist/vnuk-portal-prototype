@@ -208,7 +208,7 @@
   }
 
   // ---------------------------------------------------------------- xếp lịch
-  // Bản rút gọn của services/api/app/domain/planner.py. Lịch một lớp: mỗi (tuần, thứ) là một ô 16 bit.
+  // Bản rút gọn của services/api/app/domain/planner.py và plan_changes.py. Lịch một lớp: mỗi (tuần, thứ) là một ô 16 bit.
   const PERIODS = 14;
   const DAYS = 54 * 7;
   const ORDERS = {
@@ -218,6 +218,22 @@
   };
   const span = (a, b) => ((1 << (b - a + 1)) - 1) << (a - 1);
   const bitCount = (x) => { let n = 0; for (; x; x &= x - 1) n++; return n; };
+  const scoreOf = (used) => {
+    const score = { days: 0, gaps: 0, load: 0 };
+    for (const bits of used) {
+      if (!bits) continue;
+      const n = bitCount(bits);
+      score.days++;
+      score.gaps += 32 - Math.clz32(bits) - Math.log2(bits & -bits) - n;
+      score.load += (n >= 4 ? 1 : 0) + (n >= 7 ? 3 : 0) + (n >= 10 ? 5 : 0);
+    }
+    return score;
+  };
+  const merged = (chosen) => {
+    const used = new Uint16Array(DAYS);
+    for (const o of chosen) o.all.forEach((bits, i) => { used[i] |= bits; });
+    return used;
+  };
   const less = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
 
   function catalogue(year, semester) {
@@ -260,7 +276,8 @@
       return out;
     }
 
-    search(names, rules, visit, loose = false) {
+    /// Lấy mỗi phần của choices (các lựa chọn của một môn) một cái; visit trả true thì dừng.
+    search(choices, rules, visit, loose = false) {
       const banned = new Uint16Array(7);
       let cap = null;
       for (const { kind, value: v } of rules) {
@@ -272,7 +289,7 @@
         }
         if (kind === 'max_per_day') cap = v;
       }
-      const pools = names.map((n) => (this.options.get(n) || [])
+      const pools = choices.map((options) => options
         .filter((o) => !o.regular.some((bits, i) => bits & banned[i % 7])));
       if (pools.some((p) => !p.length)) return;
       pools.sort((a, b) => a.length - b.length);
@@ -298,7 +315,7 @@
 
     possible(rules) {
       let found = false;
-      this.search(rules.filter((r) => r.kind === 'course').map((r) => r.value),
+      this.search(rules.filter((r) => r.kind === 'course').map((r) => this.options.get(r.value)),
         rules.filter((r) => r.kind !== 'course'), () => (found = true));
       return found;
     }
@@ -306,16 +323,9 @@
     best(loose) {
       const top = { fewest_days: [], fewest_gaps: [], lightest_days: [] };
       let found = 0;
-      this.search(this.courses.map((c) => c.name), this.rules(), (chosen, used) => {
+      this.search(this.courses.map((c) => this.options.get(c.name)), this.rules(), (chosen, used) => {
         found++;
-        const score = { days: 0, gaps: 0, load: 0 };
-        for (const bits of used) {
-          if (!bits) continue;
-          const n = bitCount(bits);
-          score.days++;
-          score.gaps += 32 - Math.clz32(bits) - Math.log2(bits & -bits) - n;
-          score.load += (n >= 4 ? 1 : 0) + (n >= 7 ? 3 : 0) + (n >= 10 ? 5 : 0);
-        }
+        const score = scoreOf(used);
         for (const [name, order] of Object.entries(ORDERS)) {
           const rank = loose ? [this.overlap(chosen), ...order(score)] : order(score);
           const kept = top[name];
@@ -429,19 +439,135 @@
       }
       const shown = plans.map((p) => this.show(p, order));
       if (order) shown.sort((a, b) => b.best_at.includes(order) - a.best_at.includes(order));
-      return { plans: shown, found, exhaustive: true, blocked };
+      // Bỏ cách trông y như cách đứng trước: cùng các ngày, giờ bắt đầu và giờ trống.
+      const looks = new Set();
+      const distinct = shown.filter((p) => {
+        const look = JSON.stringify([p.days, p.earliest, p.gaps_per_week, p.clashes.length]);
+        return !looks.has(look) && looks.add(look);
+      });
+      return { plans: distinct, found, exhaustive: true, blocked };
+    }
+  }
+
+  function* combinations(items, count, from = 0) {
+    if (!count) { yield []; return; }
+    for (let i = from; i <= items.length - count; i++) {
+      for (const rest of combinations(items, count - 1, i + 1)) yield [items[i], ...rest];
+    }
+  }
+
+  /// Sửa lịch đang xem mà động tới ít môn nhất. Một cách xếp là Map: tên môn -> lựa chọn.
+  class Changes {
+    constructor(planner, keys, keep, shown, focus) {
+      this.planner = planner;
+      this.keys = keys;
+      this.order = ORDERS[focus || 'fewest_days'];
+      this.rules = planner.rules();
+      const has = (o, ids) => o.sections.some((s) => ids.has(s.id));
+      this.kept = new Map(keys.map((k) => {
+        const all = planner.options.get(k);
+        const mine = all.filter((o) => has(o, keep));
+        return [k, mine.length ? mine : all];
+      }));
+      this.shown = new Map();
+      for (const k of keys) for (const o of planner.options.get(k)) if (has(o, shown)) this.shown.set(k, o);
+      this.now = null;
+      this.loose = false;
+    }
+
+    rank(picked) { return this.order(scoreOf(merged(picked.values()))); }
+
+    walk(pools, rules, visit, loose) {
+      this.planner.search([...pools.values()], rules, (chosen) => {
+        const byCourse = new Map(chosen.map((o) => [o.course, o]));
+        return visit(new Map([...pools.keys()].map((k) => [k, byCourse.get(k)])));
+      }, loose);
+    }
+
+    first(pools, loose = false) {
+      let got = null;
+      this.walk(pools, this.rules, (picked) => { got = picked; return true; }, loose);
+      return got;
+    }
+
+    best(pools, rules, loose) {
+      let best = null;
+      let rank = null;
+      this.walk(pools, rules, (picked) => {
+        const mine = this.rank(picked);
+        if (!best || less(mine, rank)) { best = picked; rank = mine; }
+        return false;
+      }, loose);
+      return best;
+    }
+
+    nearest(pools, loose = false) {
+      if (!this.first(pools, loose)) return null;
+      const fixed = new Map([...this.shown].filter(([k, o]) => pools.get(k).includes(o)));
+      for (let count = 0; count <= fixed.size; count++) {
+        let best = null;
+        let rank = null;
+        for (const moved of combinations([...fixed.keys()], count)) {
+          const got = this.best(new Map([...pools].map(([k, pool]) => [k, !fixed.has(k) ? pool
+            : moved.includes(k) ? pool.filter((o) => o !== fixed.get(k)) : [fixed.get(k)]])), this.rules, loose);
+          if (!got) continue;
+          const mine = this.rank(got);
+          if (!best || less(mine, rank)) { best = got; rank = mine; }
+        }
+        if (best) return best;
+      }
+      return null;
+    }
+
+    current() {
+      const asShown = this.shown.size < this.keys.length ? null : this.best(
+        new Map(this.keys.map((k) => [k, this.kept.get(k).filter((o) => o === this.shown.get(k))])), this.rules, true);
+      this.now = asShown || this.nearest(this.kept) || this.nearest(this.kept, true);
+      if (!this.now) return null;
+      const chosen = [...this.now.values()];
+      const plan = this.planner.show({ chosen, score: scoreOf(merged(chosen)), best_at: [] }, null);
+      this.loose = plan.clashes.length > 0;
+      this.shown = this.now;
+      return plan;
+    }
+
+    choice(key, option) {
+      const out = (state, moves = []) => ({
+        classes: option.sections.map((s) => s.id), on: state === 'on', state: state === 'on' ? 'fit' : state,
+        moves: moves.map(([course, o]) => ({ course, classes: o.sections.map((s) => s.id) })),
+      });
+      if (this.now && this.now.get(key) === option) return out('on');
+      const pools = new Map(this.kept).set(key, [option]);
+      const got = this.nearest(pools, this.loose);
+      if (!got) return out(this.best(pools, [], this.loose) ? 'wish' : 'clash');
+      const moves = [...got].filter(([k, o]) => k !== key && this.now && this.now.get(k) !== o);
+      return out(moves.length ? 'move' : 'fit', moves);
+    }
+
+    unfit(others) {
+      if (!this.now || this.loose) return [];
+      return others.filter((key) => {
+        const options = this.planner.options.get(key);
+        const asShown = new Map([...this.now].map(([k, o]) => [k, [o]])).set(key, options);
+        return !this.first(asShown) && !this.first(new Map(this.kept).set(key, options));
+      });
     }
   }
 
   function plan(query, body) {
     const got = catalogue(body.year_id, body.semester_id);
     if (!got) return fail(404, 'term_not_offered');
-    const keepIds = new Set(body.keep);
-    const skip = new Set((body.skip || []).filter((id) => !keepIds.has(id)));
-    const courses = body.courses.map((name) => {
-      const left = got.courses.find((c) => c.name === name).sections.filter((s) => !skip.has(s.id));
-      const kept = left.filter((s) => keepIds.has(s.id));
-      return { name, sections: kept.length ? kept : left };
+    const keep = new Set(body.keep);
+    const skip = new Set((body.skip || []).filter((id) => !keep.has(id)));
+    const names = [...new Set(body.courses)];
+    const missing = names.filter((n) => !got.courses.some((c) => c.name === n));
+    if (missing.length) return fail(409, { code: 'course_not_offered', courses: missing });
+    const all = got.courses.map((c) => ({ name: c.name, sections: c.sections.filter((s) => !skip.has(s.id)) }));
+    const wanted = names.map((n) => all.find((c) => c.name === n));
+    const others = all.filter((c) => !names.includes(c.name));
+    const chosen = wanted.map(({ name, sections }) => {
+      const kept = sections.filter((s) => keep.has(s.id));
+      return { name, sections: kept.length ? kept : sections };
     });
     const w = body.wishes || {};
     const wishes = {
@@ -449,7 +575,16 @@
       max_per_day: w.max_per_day == null ? null : w.max_per_day,
       busy: (w.busy || []).map((b) => ({ day: b.day == null ? null : b.day, first: b.first, last: b.last })),
     };
-    return json({ data: new Planner(courses, wishes).solve(query.get('focus')) });
+    const focus = query.get('focus');
+    const out = new Planner(chosen, wishes).solve(focus);
+    const shown = new Set(body.shown && body.shown.length ? body.shown
+      : out.plans.length ? out.plans[0].picks.map((p) => p.sections[0].id) : []);
+    const planner = new Planner([...wanted, ...others], wishes);
+    const changes = new Changes(planner, names, keep, shown, focus);
+    const current = changes.current();
+    return json({ data: { ...out, current,
+      choices: names.map((n) => ({ course: n, options: planner.options.get(n).map((o) => changes.choice(n, o)) })),
+      unfit: changes.unfit(others.map((c) => c.name)) } });
   }
 
   // Đọc mong muốn: các mẫu câu thường gặp của app/domain/plan_wishes.py.
@@ -530,31 +665,8 @@
     return json({ data: { rules: once, guessed: [], focus, unclear } });
   }
 
-  // ---------------------------------------------------------------- tệp lịch .ics
+  // ---------------------------------------------------------------- tệp tải về
   let calendarText = '';
-  function calendar(body) {
-    const got = catalogue(body.year_id, body.semester_id);
-    const start = new Date(`${portal['/term'].data.year_start_date}T00:00:00+07:00`).getTime();
-    const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VIA//Prototype//VI'];
-    let events = 0;
-    for (const c of got.courses) {
-      for (const s of c.sections) {
-        if (!body.classes.includes(s.id)) continue;
-        for (const x of s.lessons) {
-          for (const [a, b] of x.weeks) {
-            const day = start + ((a - 1) * 7 + x.day) * 864e5;
-            events++;
-            lines.push('BEGIN:VEVENT', `UID:${s.id}-${events}@prototype`, `DTSTAMP:${stamp(Date.now())}`,
-              `DTSTART:${stamp(day + TIMES[x.first - 1][0] * 6e4)}`, `DTEND:${stamp(day + TIMES[x.last - 1][1] * 6e4)}`,
-              `RRULE:FREQ=WEEKLY;COUNT=${b - a + 1}`, `SUMMARY:${c.name}`, `LOCATION:${x.room || ''}`, 'END:VEVENT');
-          }
-        }
-      }
-    }
-    calendarText = [...lines, 'END:VCALENDAR', ''].join('\r\n');
-    return json({ data: { path: '/portal/calendar/prototype.ics', events } });
-  }
   function examCalendar() {
     const stamp = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
     const { exams } = portal['/exams'].data;
@@ -569,10 +681,12 @@
   }
   const realOpen = window.open.bind(window);
   window.open = (url, ...rest) => {
-    if (!String(url).includes('/api/portal/calendar/')) return realOpen(url, ...rest);
+    const transcript = String(url).includes('/api/portal/transcript/files/');
+    if (!transcript && !String(url).includes('/api/portal/calendar/')) return realOpen(url, ...rest);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([calendarText], { type: 'text/calendar' }));
-    a.download = 'lich-via.ics';
+    a.href = transcript ? 'prototype-transcript.pdf'
+      : URL.createObjectURL(new Blob([calendarText], { type: 'text/calendar' }));
+    a.download = transcript ? 'bang-diem-mau.pdf' : 'lich-via.ics';
     a.click();
     return window;
   };
@@ -638,6 +752,7 @@
   function portalRoute(method, path, query, body) {
     if (path === '/registration' && method === 'POST') return register(body);
     if (path === '/exams/calendar') return examCalendar();
+    if (path === '/transcript/export') return json({ data: { path: '/portal/transcript/files/prototype.pdf' } });
     if (path === '/tuition/transfer/check') return payTuition();
     if (path.startsWith('/evaluations/')) {
       const item = portal['/evaluations'].data.classes.find((c) => c.class_id === Number(path.split('/')[2]));
@@ -651,7 +766,6 @@
     if (path === '/utilities/rooms') return freeRooms(query);
     if (path === '/utilities/plan') return plan(query, body);
     if (path === '/utilities/plan/wishes') return readWishes(body.text);
-    if (path === '/utilities/plan/calendar') return calendar(body);
     if (path === '/utilities/plan/courses') {
       const key = query.get('year_id') ? `${query.get('year_id')}-${query.get('semester_id')}` : '';
       return json(portal[path][key] || { detail: 'term_not_offered' }, portal[path][key] ? 200 : 404);
