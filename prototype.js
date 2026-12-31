@@ -667,8 +667,8 @@
 
   // ---------------------------------------------------------------- tệp tải về
   let calendarText = '';
+  const stamp = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
   function examCalendar() {
-    const stamp = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
     const { exams } = portal['/exams'].data;
     calendarText = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VIA//Prototype//VI',
       ...exams.flatMap((e) => {
@@ -678,6 +678,25 @@
           `SUMMARY:Thi ${e.module_name}`, `LOCATION:Phòng ${e.room}`, `DESCRIPTION:Số báo danh ${e.seat}`, 'END:VEVENT'];
       }), 'END:VCALENDAR', ''].join('\r\n');
     return json({ data: { path: '/portal/calendar/prototype.ics', events: exams.length } });
+  }
+  // Lịch học cả kỳ (của mình, hoặc của một phòng): mỗi tuần một sự kiện, giờ Việt Nam.
+  function classCalendar(rows, yearId) {
+    const term = portal['/term'].data;
+    const year = portal['/academic-years'].data.find((y) => y.id === yearId);
+    const first = Date.parse(`${(year && year.start_date) || term.year_start_date}T00:00:00+07:00`);
+    const periods = Object.fromEntries(portal['/periods'].data.map((p) => [p.period, p]));
+    const clock = (text) => { const [h, m] = text.split(':').map(Number); return (h * 60 + m) * 6e4; };
+    const events = rows.flatMap((r) => (String(r.week).match(/\d+/g) || []).map((week) => {
+      const day = first + ((week - 1) * 7 + r.day - 2) * 864e5;
+      return ['BEGIN:VEVENT', `UID:${r.class_id || r.class_code}-${r.day}-${r.start_period}-${week}@prototype`,
+        `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(day + clock(periods[r.start_period].start_time))}`,
+        `DTEND:${stamp(day + clock(periods[r.end_period].end_time))}`, `SUMMARY:${r.module_name}`,
+        `LOCATION:${r.room_name || ''}`, 'END:VEVENT'];
+    }));
+    if (!events.length) return fail(404, 'no_classes');
+    calendarText = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VIA//Prototype//VI', ...events.flat(),
+      'END:VCALENDAR', ''].join('\r\n');
+    return json({ data: { path: '/portal/calendar/prototype.ics', events: events.length } });
   }
   const realOpen = window.open.bind(window);
   window.open = (url, ...rest) => {
@@ -752,6 +771,11 @@
   function portalRoute(method, path, query, body) {
     if (path === '/registration' && method === 'POST') return register(body);
     if (path === '/exams/calendar') return examCalendar();
+    if (path === '/schedule/calendar') return classCalendar(portal['/schedule'].data, portal['/term'].data.year_id);
+    if (path === '/timetable/calendar') {
+      const rows = portal['/timetable'][`${body.year_id}-${body.semester_id}`] || [];
+      return classCalendar(rows.filter((r) => r.room_id === body.room_id), body.year_id);
+    }
     if (path === '/transcript/export') return json({ data: { path: '/portal/transcript/files/prototype.pdf' } });
     if (path === '/tuition/transfer/check') return payTuition();
     if (path.startsWith('/evaluations/')) {
@@ -787,6 +811,17 @@
     return portal[path] ? json(portal[path]) : fail(404, 'not_found');
   }
 
+  // Robot mẫu: ngừng ghép thì mất các câu đã hỏi, mã 6 số nào cũng ghép lại được.
+  function robots(method, body) {
+    const mine = DATA.robot;
+    if (method === 'DELETE') { mine.robots = []; mine.turns = []; return empty(); }
+    if (method === 'POST') {
+      if (!/^\d{6}$/.test(body.code)) return fail(404, 'wrong_code');
+      mine.robots = [{ id: 'mau00001', connected: true }];
+    }
+    return json(mine);
+  }
+
   async function respond(method, path, query, body) {
     if (path === '/updates/current') return json({ update: null });
     if (path === '/updates/stream') {
@@ -818,6 +853,7 @@
       }
       return json(settings());
     }
+    if (path === '/me/robots') return robots(method, body);
     if (path === '/me/push') return json({ public_key: null });
     if (path.startsWith('/me/push/')) return empty();
     if (path === '/me/study-data/export') return json({ ...DATA.study, items: portal['/transcript'].data.semesters });
