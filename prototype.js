@@ -47,11 +47,13 @@
   function showBadge() {
     if (!document.body) return;
     badge ||= document.body.appendChild(document.createElement('div'));
-    // Màn hẹp: thanh trên đã kín, nên nhãn nằm ở mép phải, hoặc ở đáy khi chưa đăng nhập.
+    // Màn hẹp hoặc menu ngang: thanh trên đã kín, nên nhãn nằm ở mép phải. Chưa đăng nhập trên màn
+    // hẹp thì nằm ở đáy.
     const narrow = innerWidth < 700;
+    const edge = signedIn() && (narrow || settings().menu_layout === 'top');
     badge.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;white-space:nowrap;'
       + 'background:#891635;color:#fff;font:600 11.5px/1.35 system-ui,sans-serif;'
-      + (narrow && signedIn()
+      + (edge
         ? 'right:0;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;'
           + 'font-size:10px;padding:8px 2px;border-radius:0 6px 6px 0;'
         : 'left:50%;transform:translateX(-50%);padding:3px 10px 4px;'
@@ -778,10 +780,17 @@
     }
     if (path === '/transcript/export') return json({ data: { path: '/portal/transcript/files/prototype.pdf' } });
     if (path === '/tuition/transfer/check') return payTuition();
-    if (path.startsWith('/evaluations/')) {
-      const item = portal['/evaluations'].data.classes.find((c) => c.class_id === Number(path.split('/')[2]));
-      if (item) item.submitted = true;
-      return item ? json({ data: { submitted: true } }) : fail(404, 'not_found');
+    if (path.startsWith('/evaluations/') && method === 'POST') {
+      const [, , period, id] = path.split('/').map(Number);
+      const item = portal['/evaluations'].data.periods.find((p) => p.period_id === period)
+        ?.classes.find((c) => c.class_id === id);
+      if (!item) return fail(404, 'evaluation_closed');
+      for (const a of body.answers) {
+        const q = portal[path].data.questions.find((x) => x.id === a.question_id);
+        if (q) { q.option_id = a.option_id ?? null; q.answer = a.text || null; }
+      }
+      item.submitted = true;
+      return empty();
     }
     if (path === '/refresh') return empty();
     if (path === '/news') return news(query);
@@ -850,8 +859,14 @@
         const next = settings();
         for (const [k, v] of Object.entries(body)) if (v != null) next[k] = v;
         keep.set('settings', JSON.stringify(next));
+        showBadge();
       }
       return json(settings());
+    }
+    if (path === '/me/password') {
+      if (body.current !== DATA.password) return fail(400, 'wrong_password');
+      DATA.password = body.new;
+      return empty();
     }
     if (path === '/me/robots') return robots(method, body);
     if (path === '/me/push') return json({ public_key: null });
